@@ -1,13 +1,19 @@
 # mood.sh - turns the numbers into ONE mood (sourced by collect.sh).
 # The FIRST rule that matches wins, so the order is the priority:
-#     feverish > hungry > tired > sleeping > happy
-# (scared and worried come later, from the guard dog and the brain)
+#     scared > feverish > hungry > tired > sleeping > happy
+# (worried comes later, from the brain)
 
 decide_mood() {
     mood=happy
     reason="everything is below the limits"
 
-    if (( procs >= PROCS_FEVER )); then
+    # the guard dog writes "epoch|message" in guard.txt when it barks
+    guard_epoch=0
+    [[ -f $DATA/guard.txt ]] && IFS='|' read -r guard_epoch guard_msg < "$DATA/guard.txt"
+
+    if (( epoch - guard_epoch < 60 )); then
+        mood=scared;   reason="guard dog: $guard_msg"
+    elif (( procs >= PROCS_FEVER )); then
         mood=feverish; reason="$procs processes >= $PROCS_FEVER"
     elif (( disk < DISK_HUNGRY_MB )); then
         mood=hungry;   reason="only $disk MB free < $DISK_HUNGRY_MB MB"
