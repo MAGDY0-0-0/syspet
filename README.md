@@ -9,9 +9,9 @@ Its face on the screen shows how our computer feels: happy, tired, hungry, fever
 
 | Member | Part | Folder | Branch |
 |---|---|---|---|
-| A: _name_ | The senses + the brain | `collector/`, `brain/` | `senses`, `brain` |
-| B: _name_ | The guard dog | `guard/` | `guard-dog` |
-| C: _name_ | The face & skeleton | `web/`, `start.sh`, README | `face` |
+| A: Magdy | The senses + the brain | `collector/`, `brain/` | `senses`, `brain` |
+| B: Lilly Hazem | The guard dog | `guard/` | `guard-dog` |
+| C: Rawan Hamada | The face & skeleton | `web/`, `start.sh`, README | `face` |
 
 ## What we use
 
