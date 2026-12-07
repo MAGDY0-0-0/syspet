@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
 # collect.sh - the SENSES of SysPet (A).
-# Every 5 seconds: read 5 numbers from Linux, add one line to data/history.csv,
-# and write the latest numbers to data/state.json (the web page reads it).
+# Every 5 seconds: read 5 numbers from Linux, decide BIMO's mood,
+# add one line to data/history.csv, write data/state.json (the web page reads it),
+# and write an alert in data/alerts.log when the mood changes.
 
+cd "$(dirname "$0")"
 DATA=../data
-INTERVAL=5
+source ../syspet.conf      # the limits
+source mood.sh             # decide_mood and alert_if_changed
 
 # The disk we watch: on Windows + WSL the real drive C:, on Linux the main disk.
 if [[ -d /mnt/c/Windows ]]; then DISK=/mnt/c; else DISK=/; fi
@@ -38,12 +41,14 @@ count_procs() {
 
 mkdir -p "$DATA"
 if [[ ! -f $DATA/history.csv ]]; then
-    echo "time,epoch,cpu,mem,disk_free_mb,load1,procs" > "$DATA/history.csv"
+    echo "time,epoch,cpu,mem,disk_free_mb,load1,procs,mood" > "$DATA/history.csv"
 fi
 
 read_cpu
 prev_busy=$busy
 prev_total=$total
+quiet_since=$(date +%s)
+last_mood=""
 
 while true; do
     sleep "$INTERVAL"
@@ -59,7 +64,14 @@ while true; do
     time=$(date '+%F %T')
     epoch=$(date +%s)
 
-    echo "$time,$epoch,$cpu,$mem,$disk,$load,$procs" >> "$DATA/history.csv"
-    echo "{\"epoch\": $epoch, \"cpu\": $cpu, \"mem\": $mem, \"disk_free_mb\": $disk, \"load1\": $load, \"procs\": $procs}" > "$DATA/state.json"
-    echo "$time  cpu=$cpu%  mem=$mem%  disk_free=${disk}MB  load=$load  procs=$procs"
+    # how long has the CPU been quiet? (for the sleeping mood)
+    if (( cpu >= SLEEP_CPU )); then quiet_since=$epoch; fi
+    quiet_seconds=$(( epoch - quiet_since ))
+
+    decide_mood
+    alert_if_changed
+
+    echo "$time,$epoch,$cpu,$mem,$disk,$load,$procs,$mood" >> "$DATA/history.csv"
+    echo "{\"epoch\": $epoch, \"cpu\": $cpu, \"mem\": $mem, \"disk_free_mb\": $disk, \"load1\": $load, \"procs\": $procs, \"mood\": \"$mood\", \"reason\": \"$reason\"}" > "$DATA/state.json"
+    echo "$time  cpu=$cpu%  mem=$mem%  disk_free=${disk}MB  load=$load  procs=$procs  -> $mood"
 done
