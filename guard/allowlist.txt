@@ -1,0 +1,7 @@
+python3
+node
+code
+gcc
+make
+apt
+dpkg
