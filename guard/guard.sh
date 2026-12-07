@@ -23,8 +23,10 @@ check_ports() {
         for addr in $(comm -13 "$G/ports.seen" "$G/ports.now"); do
             bark "new open port $addr"
         done
+        sort -u "$G/ports.now" "$G/ports.seen" -o "$G/ports.seen"
+    else
+        cp "$G/ports.now" "$G/ports.seen"     # first round: this is "normal"
     fi
-    sort -u "$G/ports.now" "$G/ports.seen" 2>/dev/null -o "$G/ports.seen"
 }
 
 # 2. CHANGED FILES: sha256sum = a fingerprint; one changed letter = a different fingerprint
