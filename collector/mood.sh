@@ -35,7 +35,8 @@ decide_mood() {
 # write an alert only when the mood CHANGES (not every 5 seconds)
 alert_if_changed() {
     if [[ $mood != "$last_mood" ]]; then
-        echo "$epoch|$time|$mood|$reason" >> "$DATA/alerts.log"
+        # the guard dog already wrote its bark in alerts.log: don't write "scared" a second time
+        [[ $mood == scared ]] || echo "$epoch|$time|$mood|$reason" >> "$DATA/alerts.log"
         echo ">>> ALERT: BIMO is now $mood ($reason)"
         last_mood=$mood
     fi
