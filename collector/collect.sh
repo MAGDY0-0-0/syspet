@@ -39,6 +39,13 @@ count_procs() {
     ls -d /proc/[0-9]* | wc -l
 }
 
+# Network: /proc/net/dev counts bytes received (column 1) and sent (column 9) since boot,
+# for every network card except lo (the computer talking to itself)
+read_net() {
+    awk 'NR > 2 { split($0, a, ":"); if (a[1] ~ /lo$/) next; split(a[2], f, " "); s += f[1] + f[9] }
+         END { printf "%d", s }' /proc/net/dev
+}
+
 mkdir -p "$DATA"
 if [[ ! -f $DATA/history.csv ]]; then
     echo "time,epoch,cpu,mem,disk_free_mb,load1,procs,mood" > "$DATA/history.csv"
@@ -47,6 +54,7 @@ fi
 read_cpu
 prev_busy=$busy
 prev_total=$total
+prev_net=$(read_net)
 quiet_since=$(date +%s)
 last_mood=""
 
@@ -61,6 +69,9 @@ while true; do
     disk=$(read_disk)
     load=$(read_load)
     procs=$(count_procs)
+    net_now=$(read_net)
+    net_kbs=$(( (net_now - prev_net) / 1024 / INTERVAL ))     # KB per second, sent + received
+    prev_net=$net_now
     time=$(date '+%F %T')
     epoch=$(date +%s)
 
@@ -72,6 +83,7 @@ while true; do
     alert_if_changed
 
     echo "$time,$epoch,$cpu,$mem,$disk,$load,$procs,$mood" >> "$DATA/history.csv"
-    echo "{\"epoch\": $epoch, \"cpu\": $cpu, \"mem\": $mem, \"disk_free_mb\": $disk, \"load1\": $load, \"procs\": $procs, \"mood\": \"$mood\", \"reason\": \"$reason\"}" > "$DATA/state.json"
+    echo "{\"epoch\": $epoch, \"cpu\": $cpu, \"mem\": $mem, \"disk_free_mb\": $disk, \"load1\": $load, \"procs\": $procs, \"net_kbs\": $net_kbs, \"mood\": \"$mood\", \"reason\": \"$reason\"}" > "$DATA/state.tmp"
+    mv "$DATA/state.tmp" "$DATA/state.json"     # mv is one step: the page never reads a half-written file
     echo "$time  cpu=$cpu%  mem=$mem%  disk_free=${disk}MB  load=$load  procs=$procs  -> $mood"
 done
