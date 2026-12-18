@@ -1,130 +1,95 @@
 # How to make BIMO show each mood (test plan)
 
-Every member runs these tests **on their own laptop** and fills in their own results table at the end
-(one commit each). Screenshots go in `evidence/screens/` named `<name>-<mood>.png`.
+Every member runs these tests **on their own laptop** and commits their own results file
+(`evidence/results-<name>.md`). Screenshots go in `evidence/screens/`.
 
-## 0. Start everything (4 Ubuntu windows)
+## 0. Start everything
 
-Open Ubuntu 4 times (Windows key → type `Ubuntu` → Enter). In each window run `cd ~/syspet` first, then:
+```bash
+cd ~/syspet
+bash start.sh
+```
+Open **http://localhost:8000/web/** in your browser and keep it next to Ubuntu.
+Run the test commands below in the same Ubuntu window. `bash stop.sh` stops everything.
 
-| Window | Command | What it is |
-|---|---|---|
-| 1 | `bash collector/collect.sh` | senses: prints one line every 5 s |
-| 2 | `bash guard/guard.sh` | guard dog: checks every 10 s |
-| 3 | `bash brain/brain.sh` | brain: one prediction every minute |
-| 4 | `python3 -m http.server 8000` | serves the page |
+(Without start.sh: open 4 Ubuntu windows and run `bash collector/collect.sh`, `bash guard/guard.sh`,
+`bash brain/brain.sh` and `python3 -m http.server 8000`, one in each.)
 
-Then open **http://localhost:8000/web/** in your browser. Keep it next to the Ubuntu windows.
-To stop anything: click its window and press **Ctrl+C**.
+## The quick way: 3 moods in 2 minutes
 
-Use a **5th Ubuntu window** (`cd ~/syspet`) for the test commands below.
+```bash
+bash tools/mood-test.sh <your-name>
+```
+It makes BIMO tired, feverish and scared on your laptop and writes `evidence/results-<your-name>.md`
+with your laptop's numbers. The other 4 moods take minutes, so do them by hand (below).
 
-## The 7 tests
+## The 7 tests by hand
 
-### 1. happy `\(^o^)/` (green screen)
+### 1. happy (green screen)
 - **Do:** nothing. Just start everything and wait 10 seconds.
 - **Why:** all numbers are below the limits in `syspet.conf`.
 - **You should see:** "Ahlan! Everything is fine.", reason `everything is below the limits`.
 
-### 2. tired `(~_~;)` (yellow screen) - CPU is busy
+### 2. tired (yellow screen) - the CPU is busy
 - **Do:** start one endless `yes` program per CPU core:
   ```bash
   for i in $(seq $(nproc)); do yes > /dev/null & done
   ```
 - **Wait:** 5–10 seconds.
-- **You should see:** CPU card near 100%, reason `CPU 99% >= 70%`.
-- **Stop it:**
-  ```bash
-  pkill yes
-  ```
+- **You should see:** CPU card near 100 %, reason `CPU 99% >= 70%`.
+- **Stop it:** `pkill yes`
 
-### 3. feverish `(@~@)` (red screen) - too many processes
+### 3. feverish (red screen) - too many processes
 - **Do:** start 600 small sleeping processes:
   ```bash
   for i in $(seq 600); do sleep 300 & done
   ```
 - **Wait:** 5–10 seconds.
 - **You should see:** processes card above 500, reason `6xx processes >= 500`.
-- **Stop it:**
-  ```bash
-  pkill -x sleep
-  ```
+- **Stop it:** `pkill -x sleep`
 
-### 4. hungry `(*Q*)` (orange screen) - disk almost full
+### 4. hungry (orange screen) - the disk is almost full
 Filling the real disk is dangerous, so we **move the limit** instead of filling the disk.
-- **Do:** look at the "disk free" card (for example 19875 MB). Open the settings file:
+- **Do:** look at the "Free disk" card (for example 34.7 GB = about 35500 MB), then:
   ```bash
-  nano syspet.conf
+  sed -i 's/^DISK_HUNGRY_MB=5000/DISK_HUNGRY_MB=500000/' syspet.conf
+  bash stop.sh; bash start.sh
   ```
-  Change `DISK_HUNGRY_MB=5000` to a number **bigger** than your free space (for example `DISK_HUNGRY_MB=50000`).
-  Save: **Ctrl+O**, **Enter**, **Ctrl+X**. Restart window 1 (Ctrl+C, then `bash collector/collect.sh`).
-- **You should see:** reason `only 19875 MB free < 50000 MB`.
-- **Put it back:** set `DISK_HUNGRY_MB=5000` again, save, restart window 1.
-- **Don't commit** this change (`git checkout syspet.conf` undoes it).
+- **You should see:** reason `only 35500 MB free < 500000 MB`.
+- **Put it back:**
+  ```bash
+  git checkout syspet.conf
+  bash stop.sh; bash start.sh
+  ```
 
-### 5. scared `(;O;)!` (purple screen) - the guard dog barks (3 ways, try all)
-BIMO stays scared for 60 seconds after each bark.
-- **a. a new open port:**
-  ```bash
-  python3 -m http.server 4444
-  ```
-  wait ~10 s, then Ctrl+C. Reason: `guard dog: new open port 0.0.0.0:4444`.
-- **b. a changed file:**
-  ```bash
-  echo "hacked" >> guard/watched/secret.txt
-  ```
-  Reason: `guard dog: file changed: watched/secret.txt`.
-  Undo after the test: `git checkout guard/watched/secret.txt`
-- **c. wrong passwords:**
-  ```bash
-  sudo -k; sudo ls
-  ```
-  type a **wrong** password 3 times. Reason: `guard dog: 3 failed login(s)`.
+### 5. scared (purple screen) - the guard dog barks (3 ways)
+BIMO stays scared for 60 seconds after each bark, and the dog on the page shakes.
+- **a. a new open port:** `python3 -m http.server 4444`, wait ~10 s, then Ctrl+C.
+  Reason: `guard dog: new open port 0.0.0.0:4444`.
+- **b. a changed file:** `echo "hacked" >> guard/watched/secret.txt`
+  Reason: `guard dog: file changed: watched/secret.txt`. Undo: `git checkout guard/watched/secret.txt`
+- **c. wrong passwords:** `sudo -k; sudo ls` and type a **wrong** password 3 times.
+  Reason: `guard dog: 3 failed login(s)`.
 
-### 6. worried `(o_O;)` (blue screen) - the brain sees trouble coming
-The brain needs **5 minutes** of data and looks for a number that is moving toward a limit.
-Here we add 3 processes every 5 seconds (about 36 per minute), slowly, NOT all at once:
+### 6. worried (blue screen) - the brain sees trouble coming
+The brain needs **5 minutes** of data and looks for a number moving toward a limit.
+Here we add 3 processes every 5 seconds (about 36 per minute), slowly, not all at once:
 - **Do:**
   ```bash
-  for i in $(seq 90); do sleep 1200 & sleep 1200 & sleep 1200 & sleep 5; done
+  for i in $(seq 90); do sleep 1500 & sleep 1500 & sleep 1500 & sleep 5; done
   ```
   (this takes 7–8 minutes, leave it running)
-- **Watch window 3:** after ~5–6 minutes it prints `worried|processes will reach 500 in about N min`.
-- **You should see:** BIMO worried **before** reaching 500 processes, reason `brain: processes will reach 500 in about N min`.
-- **Stop it:** press Ctrl+C, then
-  ```bash
-  pkill -x sleep
-  ```
-- **Note:** if your disk is below the hungry limit, BIMO shows hungry instead (hungry is more important than worried).
+- **You should see:** after 5–6 minutes the thought bubble over BIMO says
+  `processes will reach 500 in about N min` and BIMO is worried **before** reaching 500.
+- **Stop it:** Ctrl+C, then `pkill -x sleep`
+- **Note:** if your disk is below the hungry limit, BIMO shows hungry instead (hungry is more important).
 
-### 7. sleeping `(-.-)zZ` (pink screen) - nobody uses the computer
-- **Do:** stop all tests and don't run anything in Ubuntu for **3 minutes** (your browser in Windows doesn't count).
+### 7. sleeping (pink screen) - nobody uses the computer
+- **Do:** stop all tests and don't run anything in Ubuntu for **3 minutes** (the browser in Windows doesn't count).
 - **You should see:** reason `CPU under 3% for 3 minutes`.
-- **Wake it up:** run test 2 for 5 seconds.
 
 ## Where the proof is
-- `data/alerts.log`: one line every time the mood changed (time | mood | reason)
-  ```bash
-  tail -20 data/alerts.log
-  ```
+- `data/alerts.log`: one line every time the mood changed: `tail -n 20 data/alerts.log`
 - `data/history.csv`: every reading, every 5 seconds
 - `data/brain.txt`: the brain's last prediction
-
-## Results (each member adds their own table, in their own commit)
-
-### Magdy's laptop (28 cores)
-| Mood | Worked? | Time it took | Reason BIMO showed | Screenshot |
-|---|---|---|---|---|
-| happy | | | | |
-| tired | | | | |
-| feverish | | | | |
-| hungry | | | | |
-| scared | | | | |
-| worried | | | | |
-| sleeping | | | | |
-
-### Lilly's laptop
-(copy the table above)
-
-### Rawan's laptop
-(copy the table above)
+- `bash report.sh`: the last hour in numbers
