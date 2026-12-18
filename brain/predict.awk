@@ -19,16 +19,29 @@ $2 ~ /^[0-9]+$/ && $2 >= now - window {
     sy["disk"]  += $5;  sxy["disk"]  += x * $5
     sy["procs"] += $7;  sxy["procs"] += x * $7
     sy["cpu"]   += $3;  sxy["cpu"]   += x * $3
+    seen("disk", $5);  seen("procs", $7);  seen("cpu", $3)
+    if (x >= -1) recent_n++                    # the last minute: what is REALLY happening now
     if (n == 1) oldest = $2
     newest = $2
+}
+
+# smallest, biggest and last-minute total of k
+function seen(k, v) {
+    if (n == 1 || v < lo[k]) lo[k] = v
+    if (n == 1 || v > hi[k]) hi[k] = v
+    if (x >= -1) recent[k] += v
 }
 
 # fit(k): the line y = base + slope * x
 #   slope = how much k changes every minute
 #   base  = the value of the line now (x = 0)
+# agree: the last minute of real readings must be near the line. After a short spike
+# (600 processes for 30 s, then back to 40) the line still points up, but "now" is far below it.
 function fit(k) {
     slope = (n * sxy[k] - sx * sy[k]) / (n * sxx - sx * sx)
     base  = (sy[k] - slope * sx) / n
+    now_v = recent_n ? recent[k] / recent_n : base
+    agree = (now_v - base) ^ 2 <= ((hi[k] - lo[k]) * 0.25) ^ 2
 }
 
 # remember the problem that comes first
@@ -46,17 +59,17 @@ END {
 
     fit("disk")                      # disk is going DOWN -> hungry
     disk_slope = slope
-    if (slope < 0 && base > disk_limit)
+    if (slope < 0 && base > disk_limit && agree)
         maybe((base - disk_limit) / -slope, sprintf("disk will drop under %d MB", disk_limit))
 
     fit("procs")                     # processes going UP -> feverish
     procs_slope = slope
-    if (slope > 0 && base < procs_limit)
+    if (slope > 0 && base < procs_limit && agree)
         maybe((procs_limit - base) / slope, sprintf("processes will reach %d", procs_limit))
 
     fit("cpu")                       # CPU going UP -> tired
     cpu_slope = slope
-    if (slope > 0 && base < cpu_limit)
+    if (slope > 0 && base < cpu_limit && agree)
         maybe((cpu_limit - base) / slope, sprintf("CPU will reach %d%%", cpu_limit))
 
     if (problem != "")
