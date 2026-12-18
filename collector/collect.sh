@@ -51,6 +51,11 @@ if [[ ! -f $DATA/history.csv ]]; then
     echo "time,epoch,cpu,mem,disk_free_mb,load1,procs,mood" > "$DATA/history.csv"
 fi
 
+# the size of the machine, read once: the page shows "3.2 of 7.6 GB" and how full the disk is
+cores=$(nproc)
+mem_total_mb=$(awk '/^MemTotal:/ { printf "%d", $2 / 1024 }' /proc/meminfo)
+disk_total_mb=$(df -Pk "$DISK" | awk 'NR == 2 { printf "%d", $2 / 1024 }')
+
 read_cpu
 prev_busy=$busy
 prev_total=$total
@@ -83,7 +88,7 @@ while true; do
     alert_if_changed
 
     echo "$time,$epoch,$cpu,$mem,$disk,$load,$procs,$mood" >> "$DATA/history.csv"
-    echo "{\"epoch\": $epoch, \"cpu\": $cpu, \"mem\": $mem, \"disk_free_mb\": $disk, \"load1\": $load, \"procs\": $procs, \"net_kbs\": $net_kbs, \"mood\": \"$mood\", \"reason\": \"$reason\"}" > "$DATA/state.tmp"
+    echo "{\"epoch\": $epoch, \"cpu\": $cpu, \"mem\": $mem, \"disk_free_mb\": $disk, \"load1\": $load, \"procs\": $procs, \"net_kbs\": $net_kbs, \"cores\": $cores, \"mem_total_mb\": $mem_total_mb, \"disk_total_mb\": $disk_total_mb, \"mood\": \"$mood\", \"reason\": \"$reason\"}" > "$DATA/state.tmp"
     mv "$DATA/state.tmp" "$DATA/state.json"     # mv is one step: the page never reads a half-written file
     echo "$time  cpu=$cpu%  mem=$mem%  disk_free=${disk}MB  load=$load  procs=$procs  -> $mood"
 done
