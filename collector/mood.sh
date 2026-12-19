@@ -30,6 +30,7 @@ decide_mood() {
     elif (( quiet_seconds >= SLEEP_MINUTES * 60 )); then
         mood=sleeping; reason="CPU under $SLEEP_CPU% for $SLEEP_MINUTES minutes"
     fi
+    reason=${reason//[\"\\]/}     # no " or \ : a program name with them would break state.json
 }
 
 # write an alert only when the mood CHANGES (not every 5 seconds)
