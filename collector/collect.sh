@@ -61,7 +61,10 @@ prev_busy=$busy
 prev_total=$total
 prev_net=$(read_net)
 quiet_since=$(date +%s)
-last_mood=""
+# the mood before this start: a restart alone is not a mood change
+last_mood=$(sed -n 's/.*"mood": "\([a-z]*\)".*/\1/p' "$DATA/state.json" 2>/dev/null)
+# asleep before the restart: keep sleeping while the CPU stays quiet (the restart is not "waking up")
+[[ $last_mood == sleeping ]] && quiet_since=$(( quiet_since - SLEEP_MINUTES * 60 ))
 
 while true; do
     sleep "$INTERVAL"
