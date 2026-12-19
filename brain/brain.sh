@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # brain.sh - runs predict.awk every minute and saves the answer in data/brain.txt (A).
+# It also writes data/last-hour.csv (for the page's charts) and data/memory.txt (memory.awk).
 # collect.sh reads brain.txt: if it says "worried", BIMO becomes worried.
 
 cd "$(dirname "$0")"
@@ -20,6 +21,9 @@ while true; do
       tail -n $(( 3600 / INTERVAL )) "$DATA/history.csv" | awk -F, -v since=$(( $(date +%s) - 3600 )) '$2 ~ /^[0-9]+$/ && $2 >= since'
     } > "$DATA/last-hour.tmp"
     mv "$DATA/last-hour.tmp" "$DATA/last-hour.csv"
+    # BIMO's memory: the worst day of the last 7 days and his achievements
+    awk -v now="$(date +%s)" -v step="$INTERVAL" -f memory.awk "$DATA/history.csv" > "$DATA/memory.tmp"
+    mv "$DATA/memory.tmp" "$DATA/memory.txt"
     echo "$(date '+%F %T')  $(cut -d'|' -f2- "$DATA/brain.txt")"
     sleep "$BRAIN_EVERY"
 done
