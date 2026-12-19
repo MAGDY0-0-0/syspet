@@ -16,6 +16,16 @@ if [[ ! -f data/state.json ]] || (( $(date +%s) - $(field epoch) > 15 )); then
 fi
 pgrep -f guard/guard.sh > /dev/null || { echo "The guard dog is not running. Start it first:  bash start.sh"; exit 1; }
 
+# hungry is more important than tired and feverish: with a nearly full disk those 2 tests can't pass
+source syspet.conf
+if (( $(field disk_free_mb) < DISK_HUNGRY_MB )); then
+    echo "Your disk has only $(field disk_free_mb) MB free (the limit is $DISK_HUNGRY_MB MB), so BIMO is hungry,"
+    echo "and hungry wins over tired and feverish. Free some space, or for this test only lower the limit:"
+    echo "    sed -i 's/^DISK_HUNGRY_MB=5000/DISK_HUNGRY_MB=1000/' syspet.conf; bash stop.sh; bash start.sh"
+    echo "and put it back after the test:   git checkout syspet.conf; bash stop.sh; bash start.sh"
+    exit 1
+fi
+
 # wait until BIMO shows a mood from the list (max $2 seconds); sets: took, got
 wait_for() {
     local want=$1 max=$2 start=$SECONDS
