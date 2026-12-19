@@ -52,6 +52,11 @@ function maybe(minutes, text) {
 }
 
 END {
+    # the newest reading must be fresh: after a stop, old lines must not look like "now"
+    if (n && now - newest > 60) {
+        printf "%d|ok|learning: no new reading for %d min\n", now, (now - newest) / 60
+        exit
+    }
     if (n < 2 || newest - oldest < 300) {
         printf "%d|ok|learning: only %d min of data, I need 5\n", now, (newest - oldest) / 60
         exit
