@@ -20,3 +20,8 @@
 | 16 | 2026-12-18 | start.sh starts the web server first and the guard dog last | The dog learns the "normal" ports in its first round; port 8000 must be open by then (bug 8) | C |
 | 17 | 2026-12-18 | New look: a dark "room" with ring gauges, taken from a design kit | It was clearer than our light page. We kept our 7 moods (the kit had 4), the tarboosh (the kit had an antenna), and removed its buttons and menus that did nothing | all |
 | 18 | 2026-12-18 | The page reads the limits from `syspet.conf` | One place for every limit: change it once and the scripts and the page agree | C |
+| 19 | 2026-12-20 | A CPU hog is a program busy **now** (CPU seconds used between two rounds), for 18 rounds **in a row** | `ps %cpu` is the average over the program's whole life, and the old strikes never went back to 0 (bug 11) | B |
+| 20 | 2026-12-20 | With no `/var/log/auth.log` the "Logins" tick is grey, not green | A check that cannot run must not look like "no failed logins" | B |
+| 21 | 2026-12-20 | The brain makes no prediction when the newest reading is more than 60 s old | Old lines are not "now" (bug 9) | A |
+| 22 | 2026-12-20 | BIMO's memory looks at the last 7 days, and counts only the time BIMO was on | "A day without fever" must mean a day we really watched | A |
+| 23 | 2026-12-20 | The sound is off until you press "Sound on" | Browsers block sound before a click, and nobody wants a beeping page by surprise | C |

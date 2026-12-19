@@ -16,3 +16,6 @@ and we must be able to explain every line.
 | 2026-12-18 | A | Claude | Thought bubble for the brain; false "worried" after a spike | All | The "agree with the last minute" check (bug 6) |
 | 2026-12-18 | all | Claude | Test plan and `tools/mood-test.sh` | All | Ran it on our own laptops; the results files are ours |
 | 2026-12-18 | C | AI design tool + Claude | A better look for the page (a design kit), then fit it to our project | The dark room, ring gauges, BIMO's body | 7 moods not 4, our tarboosh, real numbers only, removed the controls that did nothing, better phrases |
+| 2026-12-20 | all | Manus (a second AI review) + Claude | Review the whole project against the marks | 9 of its 13 points: bugs 9-12, the test warning for a nearly full disk, the method behind our limits (`tools/limits.sh`) | We checked every point in our own files first; 4 did not apply to our project anymore |
+| 2026-12-20 | A | Claude | BIMO's memory: the worst day of the week and achievements | `memory.awk` over `history.csv` | Only the last 7 days; the time BIMO was off does not count as "without a fever" |
+| 2026-12-20 | C | Claude | A sound when the mood changes | Square-wave notes with Web Audio (no sound files) | Off until you press "Sound on"; notes go up when BIMO feels better, down when worse |
