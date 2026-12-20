@@ -1,87 +1,115 @@
-/* style.css - the look of the BIMO page */
+/* style.css - BIMO's room (C). Dark room, BIMO in the middle, gauges on both sides. */
 
-:root { --ink: #2b2540; --bg: #fbf3e6; --card: #fff; --muted: #7a7385; --glow: #6dfcb4; }
-* { box-sizing: border-box; }
-body { margin: 0; min-height: 100vh; color: var(--ink); font: 16px/1.5 system-ui, "Segoe UI", sans-serif;
-  background: radial-gradient(circle at 25% 20%, color-mix(in srgb, var(--glow) 35%, transparent), transparent 55%), var(--bg);
-  transition: background .8s; }
+:root {
+  --bg: #13111d; --card: #1c1929; --card2: #262236; --line: #332e48;
+  --ink: #fbf7ef; --mut: #b9b2cc; --acc: #ffc857; --pur: #8b7cf6; --mood: #4fd69c;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--ink); font: 600 14px/1.45 Nunito, system-ui, sans-serif; }
+a { color: inherit; }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 18px 24px 28px; }
+h1, h2, h3, .logo { font-family: "Baloo 2", system-ui, sans-serif; }
 
-header { display: flex; justify-content: space-between; align-items: baseline; max-width: 1000px; margin: 0 auto; padding: 22px 20px 0; }
-h1 { margin: 0; font-size: 28px; } h1 span { color: #8a6cf0; }
-#live { margin: 0; color: var(--muted); }
-main { max-width: 1000px; margin: 0 auto; padding: 16px 20px 40px; display: grid; gap: 16px; }
+/* header */
+header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+.logo { font-size: 22px; font-weight: 800; }
+.logo span { color: var(--acc); }
+.chip { padding: 6px 12px; border-radius: 999px; background: var(--card); color: var(--mut); font-size: 13px; text-decoration: none; }
+.chip.link { color: var(--ink); border: 1px solid var(--line); transition: border-color .2s, transform .2s; }
+.chip.link:hover { border-color: var(--acc); transform: translateY(-1px); }
+button.chip { font: inherit; font-size: 13px; cursor: pointer; }
+.chip.on { border-color: #4fd69c; color: #4fd69c; }
+.live::before { content: "●"; margin-right: 6px; color: #6d6a8f; }
+.live.on::before { color: #4fd69c; animation: pulse 1.6s ease-in-out infinite; }
+.live.stale { color: #ffb3c0; }
+.tools { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
 
-/* BIMO + its mood */
-.stage { display: flex; gap: 30px; align-items: center; background: var(--card); border-radius: 24px; padding: 24px; box-shadow: 0 10px 30px rgba(43, 37, 64, .08); }
-#bimo { width: 260px; flex: none; overflow: visible; }
-.mood h2 { margin: 0; font-size: 52px; text-transform: capitalize; }
-.small { margin: 0; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; font-size: 13px; }
-.ascii { display: inline-block; margin: 6px 0; padding: 4px 12px; border-radius: 10px; background: var(--ink); color: var(--glow); font: bold 16px monospace; }
-.say { font-size: 20px; margin: 10px 0 4px; }
-.why { color: var(--muted); margin: 0; }
-@media (max-width: 700px) { .stage { flex-direction: column; text-align: center; } }
+/* the room */
+.room { position: relative; min-height: 480px; display: grid; grid-template-columns: 300px 1fr 300px; align-items: center; gap: 16px; }
+.room > * { min-width: 0; }
+.center { position: relative; display: flex; flex-direction: column; align-items: center; padding-top: 40px; }
+#bimo { width: 260px; position: relative; z-index: 1; cursor: pointer; }
+.floor { position: absolute; left: 50%; bottom: 0; width: 520px; max-width: 100%; height: 110px; transform: translateX(-50%);
+         border-radius: 50%; background: radial-gradient(closest-side, var(--mood), transparent); opacity: .22; transition: background .6s; }
+[data-tone=scared] .floor { animation: alarm 1s ease-in-out infinite; }
 
-/* BIMO's drawing */
-.body { fill: #8a6cf0; stroke: var(--ink); stroke-width: 5; }
-.bezel { fill: #f4efe6; stroke: var(--ink); stroke-width: 5; }
-.screen { fill: #14233b; }
-.leg, .arm { fill: none; stroke: var(--ink); stroke-width: 9; stroke-linecap: round; }
-.arm { stroke-width: 8; }
-.shoe { fill: var(--ink); }
-.button { stroke: var(--ink); stroke-width: 3.5; } .yellow { fill: #ffd23f; } .green { fill: #3ccf8e; }
-.eye, .mouth.open { fill: var(--glow); }
-.closed, .dizzy, .mouth { fill: none; stroke: var(--glow); stroke-width: 4; stroke-linecap: round; }
-.mouth.open { stroke: none; }
-.zz { font: bold 26px system-ui; fill: var(--ink); }
-.bang { font: bold 44px system-ui; fill: #d7263d; }
-.sweat { fill: #8fd3ff; stroke: var(--ink); stroke-width: 2.5; }
+/* what BIMO says */
+.bubble { position: absolute; top: 0; left: calc(50% + 60px); width: 232px; z-index: 2;
+          background: var(--ink); color: #1b1726; border-radius: 20px 20px 20px 4px; padding: 14px 16px;
+          box-shadow: 0 10px 30px rgba(0, 0, 0, .35); border: 3px solid transparent; transition: border-color .4s; }
+.bubble h1 { font-size: 22px; line-height: 1.1; }
+.bubble p { font-size: 13.5px; margin-top: 4px; }
+.bubble .ar { font-size: 14.5px; color: #3d3650; }
+.bubble .why { color: #575069; font-weight: 500; display: flex; gap: 8px; align-items: baseline; }
+.bubble .face { flex: none; font: 700 12px Consolas, monospace; background: #1b1726; color: var(--mood);
+                padding: 2px 7px; border-radius: 999px; }
+[data-tone=scared] .bubble { border-color: var(--mood); }
+.bubble.pop { animation: pop .5s cubic-bezier(.3, 1.6, .5, 1); }
 
-/* hide every mood part, then each mood shows its own */
-.closed, .dizzy, .mouth, .zz, .bang, .sweat { display: none; }
-.mood-happy .smile, .mood-tired .flat, .mood-sleeping .flat, .mood-hungry .open, .mood-scared .open,
-.mood-worried .wavy, .mood-feverish .wavy, .mood-sleeping .closed, .mood-sleeping .zz,
-.mood-feverish .dizzy, .mood-scared .bang, .mood-tired .sweat, .mood-scared .sweat { display: inline; }
-.mood-sleeping .eye, .mood-feverish .eye { display: none; }
-.mood-tired .eye { transform: scaleY(.45); transform-box: fill-box; transform-origin: center; }
+/* the gauges */
+.gauges { display: grid; gap: 16px; }
+.g { --c: #4fd69c; display: flex; align-items: center; gap: 14px; background: var(--card);
+     border: 1px solid var(--line); border-radius: 20px; padding: 12px 16px; transition: border-color .4s, box-shadow .4s; }
+.right .g { flex-direction: row-reverse; text-align: right; }
+.g .ring { position: relative; width: 76px; height: 76px; flex: none; }
+.g .ring svg { width: 76px; height: 76px; }
+.g .track { fill: none; stroke: rgba(255, 255, 255, .08); stroke-width: 8; }
+.g .arc { fill: none; stroke: var(--c); stroke-width: 8; stroke-linecap: round;
+          transition: stroke-dasharray .8s cubic-bezier(.3, .9, .4, 1), stroke .4s; }
+.g .ring b { position: absolute; inset: 0; display: grid; place-items: center; font: 800 18px "Baloo 2", sans-serif; }
+.g .txt { flex: 1; min-width: 0; }
+.g h3 { font-size: 15px; font-weight: 700; }
+.g p { color: var(--mut); font-size: 12.5px; font-weight: 500; }
+.g .spark { display: block; width: 100%; height: 26px; margin-top: 4px; }
+.spark .line { fill: none; stroke: var(--c); stroke-width: 1.8; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.spark .area { fill: var(--c); opacity: .12; }
+.spark .limit { stroke: #ff7a59; stroke-width: 1; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
+.g.over { border-color: var(--c); animation: glow 1.4s ease-in-out infinite; }
+.g.over .ring b { color: var(--c); }
+.g.busy .arc { animation: pulse .8s ease-in-out infinite; }
 
-/* movement: every part that moves turns around its own point */
-.bimo, .arm, .leg, .tassel, .eye { transform-box: fill-box; }
-.bimo { transform-origin: 50% 100%; animation: breathe 3s ease-in-out infinite; }
-.tassel { transform-origin: 0 0; animation: swing 2.4s ease-in-out infinite; }
-.eye { transform-origin: center; animation: blink 4s infinite; }
-.arm.left { transform-origin: 100% 0; } .arm.right { transform-origin: 0 0; }
-.mood-happy .bimo { animation: hop 1.4s ease-in-out infinite; }
-.mood-happy .arm.right { animation: wave 1.4s ease-in-out infinite; }
-.mood-happy .tassel { animation-duration: .7s; }
-.mood-tired .bimo { animation: breathe 5s ease-in-out infinite; }
-.mood-hungry .bimo { animation: rumble 2s ease-in-out infinite; }
-.mood-feverish .bimo { animation: wobble .8s ease-in-out infinite; }
-.mood-scared .bimo { animation: shake .1s linear infinite; }
-.mood-worried .bimo { animation: sway 3s ease-in-out infinite; }
-.mood-sleeping .bimo { animation: breathe 6s ease-in-out infinite; }
-.mood-sleeping .zz { animation: float 2.5s ease-in-out infinite; }
+/* the dock under the room */
+.dock { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 16px; margin-top: 8px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 16px 18px; }
+.card h2 { font-size: 16px; font-weight: 800; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.card h2 small { margin-left: auto; font: 600 12px Nunito, sans-serif; color: var(--mut); }
 
-@keyframes breathe { 50% { transform: scale(1.02, .98); } }
-@keyframes hop     { 50% { transform: translateY(-14px); } }
-@keyframes wave    { 50% { transform: rotate(-50deg); } }
-@keyframes swing   { 50% { transform: rotate(14deg); } }
-@keyframes blink   { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
-@keyframes rumble  { 0%, 80%, 100% { transform: none; } 85% { transform: translateX(-5px); } 90% { transform: translateX(5px); } }
-@keyframes wobble  { 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
-@keyframes shake   { 50% { transform: translateX(3px); } }
-@keyframes sway    { 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
-@keyframes float   { 50% { transform: translateY(-8px); opacity: .5; } }
+.bars { display: grid; grid-template-columns: repeat(60, 1fr); gap: 2px; align-items: end; height: 60px; }
+.bars i { border-radius: 3px 3px 0 0; transform-origin: bottom; transition: height .4s; }
+.bars i.empty { height: 6%; background: var(--card2); }
+.bars i.grow { animation: grow .4s ease-out backwards; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: 12px; color: var(--mut); }
+.legend span { display: flex; align-items: center; gap: 6px; }
+.legend i { width: 10px; height: 10px; border-radius: 3px; }
 
-/* numbers and alerts */
-.numbers { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
-@media (max-width: 700px) { .numbers { grid-template-columns: repeat(2, 1fr); } }
-.num { background: var(--card); border-radius: 18px; padding: 14px 16px; box-shadow: 0 6px 20px rgba(43, 37, 64, .06); }
-.num span { display: block; color: var(--muted); font-size: 14px; }
-.num b { font-size: 30px; }
-.alerts { background: var(--card); border-radius: 18px; padding: 16px 20px; }
-.alerts h3 { margin: 0 0 8px; }
-.alerts ol { margin: 0; padding: 0; list-style: none; }
-.alerts li { padding: 8px 0; border-top: 1px solid #eee4d6; }
-.alerts li:first-child { border-top: 0; }
-.alerts small { color: var(--muted); margin-left: 8px; }
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+.feed { list-style: none; display: grid; gap: 9px; }
+.feed li { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; }
+.feed li > i { width: 9px; height: 9px; border-radius: 50%; margin-top: 5px; flex: none; }
+.feed li div { min-width: 0; }
+.feed li span { display: block; color: var(--mut); font-weight: 500; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.feed time { margin-left: auto; flex: none; color: var(--mut); font-size: 12px; }
+.feed li.new { animation: slide .6s ease-out; }
+.feed li.none { color: var(--mut); }
+
+@keyframes pulse { 50% { opacity: .35; } }
+@keyframes pop   { 0% { transform: scale(.85); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes glow  { 50% { box-shadow: 0 0 22px -4px var(--c); } }
+@keyframes alarm { 50% { opacity: .45; } }
+@keyframes grow  { from { transform: scaleY(0); } }
+@keyframes slide { from { transform: translateX(-16px); opacity: 0; background: var(--card2); } }
+
+/* smaller screens: BIMO first, gauges in two columns under him */
+@media (max-width: 1100px) {
+  .room { grid-template-columns: 1fr 1fr; }
+  .center { grid-column: 1 / -1; grid-row: 1; }
+  .right .g { flex-direction: row; text-align: left; }
+  .dock { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .wrap { padding: 14px; }
+  .room { grid-template-columns: 1fr; }
+  .center { padding-top: 0; }
+  .bubble { position: static; width: auto; margin-bottom: 8px; border-radius: 20px; }
+  #bimo { width: 200px; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

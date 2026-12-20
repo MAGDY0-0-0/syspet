@@ -1,0 +1,136 @@
+/* bimo.css - how BIMO looks and moves in each mood (C) */
+
+.bimo { display: block; width: 100%; height: auto; overflow: visible;
+        --body: #8b7cf6; --body-dk: #6a5bd8; --body-hi: #b3a8ff; --glow: #7cf5c8; }
+.bimo * { transform-box: fill-box; transform-origin: center; }
+.bimo .body { transform-origin: 50% 100%; }
+.bimo .arm { transform-origin: 50% 0; transition: transform .5s; }
+
+.bimo .shell { fill: var(--body); transition: fill .6s; }
+.bimo .shell-hi { fill: none; stroke: var(--body-hi); stroke-width: 2; opacity: .55; }
+.bimo .arm, .bimo .legs rect { fill: var(--body-dk); transition: fill .6s; }
+.bimo .screen { fill: #15132a; }
+.bimo .face .eye { fill: var(--glow); transition: fill .4s; }
+.bimo .face .ring, .bimo .face .line { fill: none; stroke: var(--glow); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.bimo .face .ring { stroke-width: 2.5; }
+.bimo .face .shine { fill: #fff; }
+.bimo .cheeks ellipse { fill: #ff8fb1; opacity: .35; transition: opacity .4s, fill .4s; }
+.bimo .dpad { fill: #ffd166; }
+.bimo .btn-a { fill: #4fd69c; }
+.bimo .btn-b { fill: #ff7a9a; }
+.bimo .speaker line { stroke: var(--body-dk); stroke-width: 3; stroke-linecap: round; }
+.bimo .shadow { fill: #000; opacity: .28; }
+
+/* the tarboosh */
+.bimo .hat { transform-origin: 50% 100%; transition: transform .5s; }
+.bimo .fez { fill: #d7263d; }
+.bimo .fez-top { fill: #a91b30; }
+.bimo .band { fill: none; stroke: #a91b30; stroke-width: 3; stroke-linecap: round; }
+.bimo .tassel { transform-origin: 0 0; animation: swing 3s ease-in-out infinite; }
+.bimo .cord { fill: none; stroke: #ffc857; stroke-width: 3; stroke-linecap: round; }
+.bimo .tuft { fill: #ffc857; }
+
+/* the extras: hidden unless the mood shows them */
+.bimo .fx { opacity: 0; transition: opacity .4s; }
+.bimo .sparkles path { fill: #ffd166; }
+.bimo .zzz text { font: 800 16px system-ui, sans-serif; fill: #cfcaf5; }
+.bimo .steam path { fill: none; stroke: #ff9b8a; stroke-width: 3; stroke-linecap: round; }
+.bimo .sweat, .bimo .drool { fill: #7cc8ff; }
+.bimo .thermo line { stroke: #ece9ff; stroke-width: 4; stroke-linecap: round; }
+.bimo .thermo circle { fill: #ff4d6d; }
+.bimo .question { font: 800 30px system-ui, sans-serif; fill: #6cb8ff; }
+.bimo .rumble path { fill: none; stroke: #ff9f43; stroke-width: 3; stroke-linecap: round; }
+
+/* happy: bobs, waves, blinks, sparkles */
+.bimo[data-mood=happy] .body { animation: bob 2.8s ease-in-out infinite; }
+.bimo[data-mood=happy] .shadow { animation: shadow 2.8s ease-in-out infinite; }
+.bimo[data-mood=happy] .arm-r { animation: wave 2.8s ease-in-out infinite; }
+.bimo[data-mood=happy] .face .eye { animation: blink 4.2s infinite; }
+.bimo[data-mood=happy] .sparkles { opacity: 1; }
+.bimo[data-mood=happy] .sparkles path { animation: twinkle 2s ease-in-out infinite; }
+.bimo[data-mood=happy] .sparkles path + path { animation-delay: -1s; }
+
+/* tired: yellow eyes, pants with its mouth open, sweats, arms hang low */
+.bimo[data-mood=tired] { --glow: #ffd166; --body: #8478d8; }
+.bimo[data-mood=tired] .body { animation: pant .9s ease-in-out infinite; }
+.bimo[data-mood=tired] .face .pant { animation: pant-mouth .9s ease-in-out infinite; }
+.bimo[data-mood=tired] .arm-l { transform: rotate(12deg); }
+.bimo[data-mood=tired] .arm-r { transform: rotate(-12deg); }
+.bimo[data-mood=tired] .sweat { opacity: 1; animation: drip 1.6s ease-in infinite; }
+.bimo[data-mood=tired] .tassel { animation-duration: 6s; }
+
+/* hungry: big shiny eyes, open mouth, drools, holds its belly, the belly rumbles */
+.bimo[data-mood=hungry] { --glow: #ffb870; }
+.bimo[data-mood=hungry] .body { animation: wobble 1.4s ease-in-out infinite; }
+.bimo[data-mood=hungry] .arm-l { transform: rotate(-28deg); }
+.bimo[data-mood=hungry] .arm-r { transform: rotate(28deg); }
+.bimo[data-mood=hungry] .drool { opacity: 1; animation: drip 1.8s ease-in infinite; }
+.bimo[data-mood=hungry] .rumble { opacity: 1; animation: rumble .5s steps(2) infinite; }
+
+/* feverish: warm body, red cheeks, wobbles, steam from the tarboosh, thermometer */
+.bimo[data-mood=feverish] { --body: #b27ae6; --body-dk: #8e55c8; --glow: #ffb3a7; }
+.bimo[data-mood=feverish] .body { animation: wobble 2.6s ease-in-out infinite; }
+.bimo[data-mood=feverish] .cheeks ellipse { opacity: .9; fill: #ff5a6e; }
+.bimo[data-mood=feverish] .steam { opacity: 1; }
+.bimo[data-mood=feverish] .steam path { animation: rise 1.8s ease-out infinite; }
+.bimo[data-mood=feverish] .steam path + path { animation-delay: -.9s; }
+.bimo[data-mood=feverish] .thermo { opacity: 1; }
+
+/* scared: hands up, shakes, sweats, the tarboosh jumps off its head */
+.bimo[data-mood=scared] { --glow: #ffd38a; }
+.bimo[data-mood=scared] .body { animation: shake .32s linear infinite; }
+.bimo[data-mood=scared] .arm-l { transform: rotate(160deg); }
+.bimo[data-mood=scared] .arm-r { transform: rotate(-160deg); }
+.bimo[data-mood=scared] .hat { animation: hat-hop .64s ease-out infinite; }
+.bimo[data-mood=scared] .sweat { opacity: 1; animation: drip 1.4s ease-in infinite; }
+
+/* worried: eyebrows up, eyes look left and right, a question mark floats */
+.bimo[data-mood=worried] { --glow: #9fd3ff; }
+.bimo[data-mood=worried] .body { animation: sway 3.2s ease-in-out infinite; }
+.bimo[data-mood=worried] .face .look { animation: look 3.2s ease-in-out infinite; }
+.bimo[data-mood=worried] .arm-l { animation: tap 1.6s ease-in-out infinite; }
+.bimo[data-mood=worried] .question { opacity: 1; animation: float 2.4s ease-in-out infinite; }
+
+/* sleeping: breathes slowly, z's float up, the tarboosh slides to one side */
+.bimo[data-mood=sleeping] { --glow: #a7a3d4; --body: #7d72d0; }
+.bimo[data-mood=sleeping] .body { animation: breathe 4.5s ease-in-out infinite; }
+.bimo[data-mood=sleeping] .hat { transform: rotate(-12deg) translate(-4px, 3px); }
+.bimo[data-mood=sleeping] .tassel { animation-duration: 8s; }
+.bimo[data-mood=sleeping] .zzz { opacity: 1; }
+.bimo[data-mood=sleeping] .zzz text { animation: zfloat 3s ease-out infinite; }
+.bimo[data-mood=sleeping] .zzz text:nth-child(2) { animation-delay: -1s; }
+.bimo[data-mood=sleeping] .zzz text:nth-child(3) { animation-delay: -2s; }
+
+/* BIMO's habit: when the network is busy its two buttons blink */
+.bimo.net-busy .btn-a { animation: flash .4s steps(2) infinite; }
+.bimo.net-busy .btn-b { animation: flash .4s steps(2) infinite -.2s; }
+
+/* a jump when the mood changes or when someone pokes BIMO */
+.bimo .jumper { transform-origin: 50% 100%; }
+.bimo.jump .jumper { animation: jump .6s cubic-bezier(.3, 1.6, .5, 1); }
+
+@keyframes bob     { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-6px) } }
+@keyframes shadow  { 0%, 100% { transform: scaleX(1) } 50% { transform: scaleX(.84) } }
+@keyframes wave    { 0%, 100% { transform: rotate(0) } 25%, 75% { transform: rotate(-42deg) } 50% { transform: rotate(-18deg) } }
+@keyframes blink   { 0%, 92%, 100% { transform: scaleY(1) } 95% { transform: scaleY(.1) } }
+@keyframes twinkle { 0%, 100% { opacity: .2; transform: scale(.6) } 50% { opacity: 1; transform: scale(1) } }
+@keyframes pant    { 0%, 100% { transform: scale(1, 1) } 50% { transform: scale(1.02, .97) } }
+@keyframes pant-mouth { 0%, 100% { transform: scaleY(1) } 50% { transform: scaleY(.45) } }
+@keyframes wobble  { 0%, 100% { transform: rotate(0) } 25% { transform: rotate(-3deg) } 75% { transform: rotate(3deg) } }
+@keyframes rumble  { 50% { transform: translateX(2px) } }
+@keyframes shake   { 0%, 100% { transform: translateX(0) } 25% { transform: translateX(-3px) } 75% { transform: translateX(3px) } }
+@keyframes hat-hop { 0%, 100% { transform: translateY(0) } 30% { transform: translateY(-14px) rotate(6deg) } }
+@keyframes drip    { 0% { transform: translateY(0); opacity: 1 } 80% { transform: translateY(14px); opacity: 0 } 100% { opacity: 0 } }
+@keyframes rise    { 0% { transform: translateY(0); opacity: .9 } 100% { transform: translateY(-10px); opacity: 0 } }
+@keyframes sway    { 0%, 100% { transform: rotate(-2deg) } 50% { transform: rotate(2deg) } }
+@keyframes look    { 0%, 35%, 100% { transform: translateX(0) } 45%, 60% { transform: translateX(-3px) } 70%, 85% { transform: translateX(3px) } }
+@keyframes tap     { 0%, 100% { transform: rotate(0) } 50% { transform: rotate(-16deg) } }
+@keyframes float   { 0%, 100% { transform: translateY(0) rotate(-8deg) } 50% { transform: translateY(-8px) rotate(8deg) } }
+@keyframes breathe { 0%, 100% { transform: scale(1, 1) } 50% { transform: scale(1.03, .98) } }
+@keyframes zfloat  { 0% { transform: translate(0, 0); opacity: 0 } 30% { opacity: 1 } 100% { transform: translate(6px, -10px); opacity: 0 } }
+@keyframes swing   { 0%, 100% { transform: rotate(-6deg) } 50% { transform: rotate(8deg) } }
+@keyframes flash   { 50% { opacity: .25 } }
+@keyframes jump    { 0% { transform: translateY(0) scale(1, 1) } 20% { transform: translateY(0) scale(1.06, .92) }
+                     50% { transform: translateY(-22px) scale(.96, 1.05) } 100% { transform: translateY(0) scale(1, 1) } }
+
+@media (prefers-reduced-motion: reduce) { .bimo * { animation: none !important; } }
