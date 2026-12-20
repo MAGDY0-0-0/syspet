@@ -31,7 +31,7 @@ check_ports() {
 
 # 2. CHANGED FILES: sha256sum = a fingerprint; one changed letter = a different fingerprint
 check_files() {
-    sha256sum /etc/passwd /etc/hosts watched/* 2>/dev/null | sort > "$G/files.now"
+    sha256sum /etc/passwd /etc/group /etc/hosts watched/* 2>/dev/null | sort > "$G/files.now"
     if [[ -f $G/files.seen ]]; then
         for file in $(comm -13 "$G/files.seen" "$G/files.now" | awk '{ print $2 }'); do
             bark "file changed: $file"
@@ -71,5 +71,3 @@ while true; do
     check_hogs
     sleep 10
 done
-#hiiiiiii
-
