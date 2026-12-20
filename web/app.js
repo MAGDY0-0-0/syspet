@@ -2,6 +2,8 @@
 // Every 2 seconds it reads data/state.json (the senses write it every 5 s) and updates BIMO and the gauges.
 // Every 30 seconds it reads data/last-hour.csv (the brain writes it every minute) for the small lines and the bars.
 // The limits come from syspet.conf, the same file the scripts use, so the page always shows the real limits.
+// When the mood changes BIMO plays a short tune, and again for every new bark of the guard dog
+// (after you press "Sound off" once: browsers block sound before a click; the page remembers it).
 
 const DATA = "../data/";
 const $ = (id) => document.getElementById(id);
@@ -129,15 +131,62 @@ function showBimo(s) {
     $("bubble").classList.remove("pop");
     void $("bubble").offsetWidth;
     $("bubble").classList.add("pop");
+    playTune(mood);
   }
   shownMood = mood;
+}
+
+// ---- sound: a few square-wave notes, like an old game console (Web Audio, no sound files) ----
+const TUNES = {                    // notes in Hz: going up = feeling better, going down = feeling worse
+  happy: [523, 659, 784], sleeping: [392, 330, 262], worried: [440, 415, 440, 415],
+  tired: [392, 349, 294], hungry: [330, 330, 262], feverish: [880, 622, 880, 622], scared: [988, 740, 988, 740],
+};
+let audio = null;                  // null = sound off
+function playTune(mood) {
+  if (!audio) return;
+  if (audio.state === "suspended") audio.resume();     // the browser may pause sound in a background tab
+  let t = audio.currentTime + 0.05;
+  for (const hz of TUNES[mood] || []) {
+    const note = audio.createOscillator(), volume = audio.createGain();
+    note.type = "square";
+    note.frequency.value = hz;
+    volume.gain.setValueAtTime(0.25, t);                 // 25 % volume, then fade out
+    volume.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+    note.connect(volume).connect(audio.destination);
+    note.start(t);
+    note.stop(t + 0.3);
+    t += 0.22;                                           // a short gap between notes
+  }
+}
+function showSound() {
+  const waiting = audio && audio.state !== "running";
+  $("sound").textContent = !audio ? "Sound off" : waiting ? "Click to hear BIMO" : "Sound on";
+  $("sound").classList.toggle("on", !!audio && !waiting);
+}
+$("sound").onclick = () => {
+  if (audio && audio.state !== "running") audio.resume();              // on after a reload: this click wakes it up
+  else if (audio) { audio.close(); audio = null; }
+  else audio = new AudioContext();
+  localStorage.setItem("syspet-sound", audio ? "on" : "off");          // remember it after a reload
+  if (audio) setTimeout(() => { playTune(shownMood); showSound(); }, 100);   // play the mood now, so you know it works
+  showSound();
+};
+// Sound was on before the reload: the browser only lets it play after a click on the page
+if (localStorage.getItem("syspet-sound") === "on") {
+  audio = new AudioContext();
+  document.addEventListener("click", function wake(e) {
+    if (e.target.id === "sound") return;                               // the button does it itself
+    audio && audio.resume().then(showSound);
+    document.removeEventListener("click", wake);
+  });
+  setTimeout(showSound, 200);
 }
 
 // ---- what happened: alerts.log lines look like  epoch|time|mood|reason ----
 const ago = (s) => (s < 60 ? s + " s" : s < 3600 ? Math.floor(s / 60) + " min" : Math.floor(s / 3600) + " h") + " ago";
 let newestAlert = 0;
 
-function showFeed(text) {
+function showFeed(text, moodBefore) {
   const now = Date.now() / 1000;
   const lines = text.trim().split("\n").filter(Boolean).slice(-5).reverse().map((l) => l.split("|"));
   $("feed").innerHTML = "";
@@ -150,6 +199,9 @@ function showFeed(text) {
     li.querySelector("span").textContent = reason;
     $("feed").append(li);
   }
+  // a new bark while BIMO is ALREADY scared is not a mood change, but it is a new alarm: play it again
+  if (newestAlert && moodBefore === "scared" && lines.some(([epoch, , mood]) => +epoch > newestAlert && mood === "scared"))
+    playTune("scared");
   if (lines.length) newestAlert = Math.max(newestAlert, +lines[0][0]);
   if (!lines.length) $("feed").innerHTML = "<li class='none'>Nothing yet. BIMO has been calm.</li>";
 }
@@ -161,10 +213,11 @@ async function update() {
     $("live").className = "chip live " + (age < 15 ? "on" : "stale");
     $("live").textContent = age < 15 ? "Live · " + age + " s ago" : "No new data for " + age + " s";
     if (s.cores) $("machine").textContent = `${s.cores} cores · ${gb(s.mem_total_mb)} GB RAM · checks every ${LIMITS.INTERVAL} s`;
+    const moodBefore = shownMood;
     showBimo(s);
     showGauges(s);
     lastEpoch = s.epoch;
-    showFeed(await read("alerts.log").catch(() => ""));
+    showFeed(await read("alerts.log").catch(() => ""), moodBefore);
   } catch (err) {
     $("live").className = "chip live stale";
     $("live").textContent = "No data · run  bash start.sh";

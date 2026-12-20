@@ -17,6 +17,8 @@ header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-
 .chip { padding: 6px 12px; border-radius: 999px; background: var(--card); color: var(--mut); font-size: 13px; text-decoration: none; }
 .chip.link { color: var(--ink); border: 1px solid var(--line); transition: border-color .2s, transform .2s; }
 .chip.link:hover { border-color: var(--acc); transform: translateY(-1px); }
+button.chip { font: inherit; font-size: 13px; cursor: pointer; }
+.chip.on { border-color: #4fd69c; color: #4fd69c; }
 .live::before { content: "●"; margin-right: 6px; color: #6d6a8f; }
 .live.on::before { color: #4fd69c; animation: pulse 1.6s ease-in-out infinite; }
 .live.stale { color: #ffb3c0; }

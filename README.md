@@ -39,7 +39,8 @@ How to make every mood happen by hand: [`evidence/test-plan.md`](evidence/test-p
 
 ```
 /proc, df, ss, auth.log
-  senses (A)    ──► data/history.csv, data/state.json ──► brain (A) ──► data/brain.txt, data/last-hour.csv
+  senses (A)    ──► data/history.csv, data/state.json ──► brain (A) ──► data/brain.txt, data/last-hour.csv,
+                                                                        data/memory.txt
   guard dog (B) ──► data/guard.txt, data/guard-ok.txt, data/alerts.log
   everything in data/ ──► web page (C): index.html, report.html
 ```
@@ -52,11 +53,13 @@ syspet/
 ├── start.sh, stop.sh  start / stop everything (C)
 ├── report.sh          the last hour in the terminal (C)
 ├── collector/         senses: collect.sh (read every 5 s), mood.sh (decide the mood) (A)
-├── brain/             brain.sh + predict.awk: a straight line over the last 30 min (A)
+├── brain/             brain.sh + predict.awk: a straight line over the last 30 min,
+│                      memory.awk: the worst day of the week and BIMO's achievements (A)
 ├── guard/             guard.sh: ports, changed files, wrong passwords, CPU hogs (B)
 ├── web/               index.html, app.js, style.css, faces.js, bimo.js + bimo.css (BIMO's drawing
-│                      and moves), report.html (C), guard-panel.js (B), brain-bubble.js (A)
-├── tools/             mood-test.sh: the quick stress test
+│                      and moves, and his tune when the mood changes), report.html (C),
+│                      guard-panel.js (B), brain-bubble.js (A)
+├── tools/             mood-test.sh: the quick stress test; limits.sh: how we chose the limits
 ├── data/              made at run time, not in Git
 ├── DESIGN.md          our 5 design choices and the limits from our data
 ├── AI_LOG.md          every use of AI tools
