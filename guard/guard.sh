@@ -10,7 +10,9 @@ DATA=../data
 G=$DATA/guard            # where the dog remembers what is normal
 mkdir -p "$G"
 
+barks=0
 bark() {
+    barks=$(( barks + 1 ))
     echo "$(date +%s)|$(date '+%F %T')|scared|guard dog: $1" >> "$DATA/alerts.log"
     echo "$(date +%s)|$1" > "$DATA/guard.txt"
     echo "$(date +%T)  WOOF! $1"
@@ -72,6 +74,8 @@ while true; do
     check_files
     check_logins
     check_hogs
+    # heartbeat for the page: "epoch|rounds|barks" -> the guard panel shows the dog is on duty
     rounds=$(( rounds + 1 ))
+    echo "$(date +%s)|$rounds|$barks" > "$DATA/guard-ok.txt"
     sleep 10
 done
