@@ -42,3 +42,15 @@ Ubuntu (WSL on Windows), bash, awk, HTML/CSS/JavaScript, `python3 -m http.server
 | 10 | C | `start.sh` + last-hour report |
 | 11 | all | stress tests, limits from our data, bug stories, decision log |
 | 12 | all | practise the discussion |
+
+## Who drew which face
+
+| Mood | Face | Drawn by |
+|---|---|---|
+| Happy | `(^_^)v` | Rawan |
+| Worried | `(._.;)` | Rawan |
+| Sleeping | `(u_u)zZ` | Rawan |
+| Feverish | `(@~@)` | Lilly |
+| Scared | `(;O;)!` | Lilly |
+| Tired | `(~_~;)` | Magdy |
+| Hungry | `(*Q*)` | Magdy |

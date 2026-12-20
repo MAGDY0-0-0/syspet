@@ -1,0 +1,87 @@
+/* style.css - the look of the BIMO page */
+
+:root { --ink: #2b2540; --bg: #fbf3e6; --card: #fff; --muted: #7a7385; --glow: #6dfcb4; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; color: var(--ink); font: 16px/1.5 system-ui, "Segoe UI", sans-serif;
+  background: radial-gradient(circle at 25% 20%, color-mix(in srgb, var(--glow) 35%, transparent), transparent 55%), var(--bg);
+  transition: background .8s; }
+
+header { display: flex; justify-content: space-between; align-items: baseline; max-width: 1000px; margin: 0 auto; padding: 22px 20px 0; }
+h1 { margin: 0; font-size: 28px; } h1 span { color: #8a6cf0; }
+#live { margin: 0; color: var(--muted); }
+main { max-width: 1000px; margin: 0 auto; padding: 16px 20px 40px; display: grid; gap: 16px; }
+
+/* BIMO + its mood */
+.stage { display: flex; gap: 30px; align-items: center; background: var(--card); border-radius: 24px; padding: 24px; box-shadow: 0 10px 30px rgba(43, 37, 64, .08); }
+#bimo { width: 260px; flex: none; overflow: visible; }
+.mood h2 { margin: 0; font-size: 52px; text-transform: capitalize; }
+.small { margin: 0; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; font-size: 13px; }
+.ascii { display: inline-block; margin: 6px 0; padding: 4px 12px; border-radius: 10px; background: var(--ink); color: var(--glow); font: bold 16px monospace; }
+.say { font-size: 20px; margin: 10px 0 4px; }
+.why { color: var(--muted); margin: 0; }
+@media (max-width: 700px) { .stage { flex-direction: column; text-align: center; } }
+
+/* BIMO's drawing */
+.body { fill: #8a6cf0; stroke: var(--ink); stroke-width: 5; }
+.bezel { fill: #f4efe6; stroke: var(--ink); stroke-width: 5; }
+.screen { fill: #14233b; }
+.leg, .arm { fill: none; stroke: var(--ink); stroke-width: 9; stroke-linecap: round; }
+.arm { stroke-width: 8; }
+.shoe { fill: var(--ink); }
+.button { stroke: var(--ink); stroke-width: 3.5; } .yellow { fill: #ffd23f; } .green { fill: #3ccf8e; }
+.eye, .mouth.open { fill: var(--glow); }
+.closed, .dizzy, .mouth { fill: none; stroke: var(--glow); stroke-width: 4; stroke-linecap: round; }
+.mouth.open { stroke: none; }
+.zz { font: bold 26px system-ui; fill: var(--ink); }
+.bang { font: bold 44px system-ui; fill: #d7263d; }
+.sweat { fill: #8fd3ff; stroke: var(--ink); stroke-width: 2.5; }
+
+/* hide every mood part, then each mood shows its own */
+.closed, .dizzy, .mouth, .zz, .bang, .sweat { display: none; }
+.mood-happy .smile, .mood-tired .flat, .mood-sleeping .flat, .mood-hungry .open, .mood-scared .open,
+.mood-worried .wavy, .mood-feverish .wavy, .mood-sleeping .closed, .mood-sleeping .zz,
+.mood-feverish .dizzy, .mood-scared .bang, .mood-tired .sweat, .mood-scared .sweat { display: inline; }
+.mood-sleeping .eye, .mood-feverish .eye { display: none; }
+.mood-tired .eye { transform: scaleY(.45); transform-box: fill-box; transform-origin: center; }
+
+/* movement: every part that moves turns around its own point */
+.bimo, .arm, .leg, .tassel, .eye { transform-box: fill-box; }
+.bimo { transform-origin: 50% 100%; animation: breathe 3s ease-in-out infinite; }
+.tassel { transform-origin: 0 0; animation: swing 2.4s ease-in-out infinite; }
+.eye { transform-origin: center; animation: blink 4s infinite; }
+.arm.left { transform-origin: 100% 0; } .arm.right { transform-origin: 0 0; }
+.mood-happy .bimo { animation: hop 1.4s ease-in-out infinite; }
+.mood-happy .arm.right { animation: wave 1.4s ease-in-out infinite; }
+.mood-happy .tassel { animation-duration: .7s; }
+.mood-tired .bimo { animation: breathe 5s ease-in-out infinite; }
+.mood-hungry .bimo { animation: rumble 2s ease-in-out infinite; }
+.mood-feverish .bimo { animation: wobble .8s ease-in-out infinite; }
+.mood-scared .bimo { animation: shake .1s linear infinite; }
+.mood-worried .bimo { animation: sway 3s ease-in-out infinite; }
+.mood-sleeping .bimo { animation: breathe 6s ease-in-out infinite; }
+.mood-sleeping .zz { animation: float 2.5s ease-in-out infinite; }
+
+@keyframes breathe { 50% { transform: scale(1.02, .98); } }
+@keyframes hop     { 50% { transform: translateY(-14px); } }
+@keyframes wave    { 50% { transform: rotate(-50deg); } }
+@keyframes swing   { 50% { transform: rotate(14deg); } }
+@keyframes blink   { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+@keyframes rumble  { 0%, 80%, 100% { transform: none; } 85% { transform: translateX(-5px); } 90% { transform: translateX(5px); } }
+@keyframes wobble  { 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
+@keyframes shake   { 50% { transform: translateX(3px); } }
+@keyframes sway    { 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
+@keyframes float   { 50% { transform: translateY(-8px); opacity: .5; } }
+
+/* numbers and alerts */
+.numbers { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+@media (max-width: 700px) { .numbers { grid-template-columns: repeat(2, 1fr); } }
+.num { background: var(--card); border-radius: 18px; padding: 14px 16px; box-shadow: 0 6px 20px rgba(43, 37, 64, .06); }
+.num span { display: block; color: var(--muted); font-size: 14px; }
+.num b { font-size: 30px; }
+.alerts { background: var(--card); border-radius: 18px; padding: 16px 20px; }
+.alerts h3 { margin: 0 0 8px; }
+.alerts ol { margin: 0; padding: 0; list-style: none; }
+.alerts li { padding: 8px 0; border-top: 1px solid #eee4d6; }
+.alerts li:first-child { border-top: 0; }
+.alerts small { color: var(--muted); margin-left: 8px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
