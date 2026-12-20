@@ -1,5 +1,5 @@
 // guard-panel.js - the GUARD DOG on the page (B).
-// Every 3 seconds it reads data/guard-ok.txt "epoch|rounds|barks" (the dog writes it after every round)
+// Every 3 seconds it reads data/guard-ok.txt "epoch|rounds|barks|check that is off" (the dog writes it after every round)
 // and data/guard.txt "epoch|what it barked at". For 60 s after a bark the card turns red and the dog shakes.
 
 (function () {
@@ -39,6 +39,8 @@
     .ticks span::before { content: "✓ "; color: #4fd69c; }
     .ticks span.bad { background: rgba(255, 77, 141, .2); color: #ffb3cf; }
     .ticks span.bad::before { content: "! "; color: #ff4d8d; }
+    .ticks span.skip { color: var(--mut); text-decoration: line-through; }
+    .ticks span.skip::before { content: "– "; color: var(--mut); }
     .guard { transition: border-color .4s; }
     .guard:not(.off) .ear { animation: listen 4s ease-in-out infinite; }
     .guard.off { opacity: .55; } .guard.off .ticks span::before { content: "– "; color: var(--mut); }
@@ -56,7 +58,7 @@
 
   async function update() {
     const now = Math.floor(Date.now() / 1000);
-    const [okEpoch, rounds, barks] = (await read("guard-ok.txt")).trim().split("|");
+    const [okEpoch, rounds, barks, off = ""] = (await read("guard-ok.txt")).trim().split("|");
     const onDuty = okEpoch && now - okEpoch < 30;
     $("g-duty").textContent = onDuty ? "On duty" : "Not running (bash start.sh)";
     $("g-count").textContent = onDuty ? rounds + " rounds · " + barks + " barks" : "";
@@ -71,6 +73,10 @@
     // the check that barked turns red
     for (const tick of card.querySelectorAll(".ticks span"))
       tick.classList.toggle("bad", barking && what.includes(tick.dataset.check));
+    // a check the dog can't do on this laptop (no auth.log) is grey, not a green tick
+    const logins = card.querySelector('[data-check="login"]');
+    logins.classList.toggle("skip", onDuty && off === "logins");
+    logins.title = off === "logins" ? "No /var/log/auth.log on this laptop: this check is off" : "";
   }
   update();
   setInterval(update, 3000);
