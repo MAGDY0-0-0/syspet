@@ -19,23 +19,25 @@ bark() {
 # 1. NEW OPEN PORTS: ss lists listening TCP ports; we skip 127.x (only this computer can reach them)
 check_ports() {
     ss -Htln | awk '$4 !~ /^127\.|^\[::1\]/ { print $4 }' | sort -u > "$G/ports.now"
-    if [[ -f $G/ports.seen ]]; then
+    # first round: nothing to compare with, what is open now is "normal"
+    if [[ -f $G/ports.seen ]] && (( rounds > 0 )); then
         for addr in $(comm -13 "$G/ports.seen" "$G/ports.now"); do
             bark "new open port $addr"
         done
-        sort -u "$G/ports.now" "$G/ports.seen" -o "$G/ports.seen"
-    else
-        cp "$G/ports.now" "$G/ports.seen"     # first round: this is "normal"
     fi
+    mv "$G/ports.now" "$G/ports.seen"     # compare with the LAST round: a port that comes back barks again
 }
 
 # 2. CHANGED FILES: sha256sum = a fingerprint; one changed letter = a different fingerprint
 check_files() {
     sha256sum /etc/passwd /etc/group /etc/hosts watched/* 2>/dev/null | sort > "$G/files.now"
     if [[ -f $G/files.seen ]]; then
-        for file in $(comm -13 "$G/files.seen" "$G/files.now" | awk '{ print $2 }'); do
-            bark "file changed: $file"
-        done
+        # same name, different fingerprint = changed. A file we never saw before is only
+        # "new" (and suspicious) inside watched/ - a file we just ADDED to the list is not a change.
+        while read -r what; do bark "$what"; done < <(
+            awk 'NR == FNR { seen[$2] = $1; next }
+                 ($2 in seen) && seen[$2] != $1 { print "file changed: " $2 }
+                 !($2 in seen) && $2 ~ /^watched\// { print "new file: " $2 }' "$G/files.seen" "$G/files.now")
     fi
     mv "$G/files.now" "$G/files.seen"
 }
@@ -64,10 +66,12 @@ check_hogs() {
 }
 
 echo "guard dog started: 4 checks every 10 seconds"
+rounds=0
 while true; do
     check_ports
     check_files
     check_logins
     check_hogs
+    rounds=$(( rounds + 1 ))
     sleep 10
 done
